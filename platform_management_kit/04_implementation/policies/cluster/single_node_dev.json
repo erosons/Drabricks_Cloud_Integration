@@ -1,0 +1,15 @@
+{
+  "cluster_type": { "type": "fixed", "value": "all-purpose" },
+  "spark_version": { "type": "unlimited", "defaultValue": "auto:latest-lts" },
+  "data_security_mode": { "type": "fixed", "value": "SINGLE_USER" },
+  "num_workers": { "type": "fixed", "value": 0 },
+  "spark_conf.spark.databricks.cluster.profile": { "type": "fixed", "value": "singleNode" },
+  "spark_conf.spark.master": { "type": "fixed", "value": "local[*]" },
+  "custom_tags.ResourceClass": { "type": "fixed", "value": "SingleNode" },
+  "autotermination_minutes": { "type": "range", "minValue": 10, "maxValue": 60, "defaultValue": 20 },
+  "node_type_id": { "type": "allowlist", "values": ["Standard_D4ds_v5", "Standard_D8ds_v5", "Standard_E8ds_v5"], "defaultValue": "Standard_D4ds_v5" },
+  "custom_tags.environment": { "type": "fixed", "value": "${environment}" },
+  "custom_tags.cost_center": { "type": "unlimited", "isOptional": false },
+  "custom_tags.owner_group": { "type": "unlimited", "isOptional": false },
+  "custom_tags.managed_by": { "type": "fixed", "value": "policy:${policy_name}" }
+}

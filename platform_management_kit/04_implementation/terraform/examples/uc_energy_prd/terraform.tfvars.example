@@ -1,0 +1,3 @@
+workspace_host = "https://adb-1234567890123456.7.azuredatabricks.net"
+workspace_id   = 1234567890123456
+storage_root   = "abfss://managed-energy-prd@stacmeengprdeus201.dfs.core.windows.net/"

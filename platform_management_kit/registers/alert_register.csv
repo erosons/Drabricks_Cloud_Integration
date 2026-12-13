@@ -1,0 +1,9 @@
+alert_id,signal,source_query,threshold,window,owner,route,runbook,slo_id,test_result
+AL-01,Job failure (tier0/1 jobs),01_discovery/sql/05_job_reliability.sql,any failed run,per run,Domain owner,Owner email/Teams + ticket,07_operations/runbooks/incident_and_recovery.md,,
+AL-02,Data freshness breach,bundle quality_gate.py,age > SLO,per run,Domain owner,Owner + on-call,07_operations/runbooks/incident_and_recovery.md,,
+AL-03,Daily DBU spend anomaly by workspace,01_discovery/sql/02_cost_baseline.sql,> 1.5x trailing 14-day median,daily,FinOps lead,FinOps channel,07_operations/runbooks/finops_weekly_review.md,,
+AL-04,Untagged spend share,01_discovery/sql/03_cost_attribution_coverage.sql,> 2% of 7-day DBUs,weekly,Platform lead,Platform channel,07_operations/runbooks/finops_weekly_review.md,,
+AL-05,"Privileged change (UC grants, admin, credentials)",01_discovery/sql/07_audit_privileged_activity.sql,any event outside change window,15 min,Security lead,SIEM,07_operations/runbooks/incident_and_recovery.md,,
+AL-06,Failed authentication burst,01_discovery/sql/07_audit_privileged_activity.sql,> 10 failures / actor / hour,1 h,Security lead,SIEM,07_operations/runbooks/incident_and_recovery.md,,
+AL-07,Warehouse queueing,01_discovery/sql/06_warehouse_and_query.sql,avg queue > 10 s over 1 h,1 h,Platform engineer,Platform channel,05_standards/pipelines.md,,
+AL-08,Compute outside guardrails,01_discovery/sql/04_compute_inventory.sql,guardrail_flag <> ok,daily,Platform engineer,Platform channel,04_implementation/policies/README.md,,

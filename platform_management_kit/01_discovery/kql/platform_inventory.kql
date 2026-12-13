@@ -1,0 +1,27 @@
+// Azure Resource Graph — Databricks platform inventory (read-only).
+// Used by: tools/discover.py azure   (or paste into Azure Portal > Resource Graph Explorer)
+// Returns the resource types mapped in tools/discover.py ARM_TYPES, with tags and the
+// properties needed to derive network / private-link dependencies.
+resources
+| where type in~ (
+    'microsoft.databricks/workspaces',
+    'microsoft.databricks/accessconnectors',
+    'microsoft.network/virtualnetworks',
+    'microsoft.network/networksecuritygroups',
+    'microsoft.network/routetables',
+    'microsoft.network/privateendpoints',
+    'microsoft.network/privatednszones',
+    'microsoft.network/azurefirewalls',
+    'microsoft.network/natgateways',
+    'microsoft.storage/storageaccounts',
+    'microsoft.keyvault/vaults',
+    'microsoft.managedidentity/userassignedidentities',
+    'microsoft.eventhub/namespaces',
+    'microsoft.datafactory/factories',
+    'microsoft.operationalinsights/workspaces')
+| project id, name, type, location, resourceGroup, subscriptionId, tags, properties
+| union (
+    resourcecontainers
+    | where type =~ 'microsoft.resources/subscriptions/resourcegroups'
+    | project id, name, type, location, resourceGroup, subscriptionId, tags, properties)
+| order by type asc, name asc

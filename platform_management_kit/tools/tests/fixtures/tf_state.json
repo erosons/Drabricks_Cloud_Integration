@@ -1,0 +1,8 @@
+{"format_version":"1.0","values":{"root_module":{"resources":[
+  {"address":"databricks_cluster_policy.jobs","mode":"managed","type":"databricks_cluster_policy","values":{"policy_id":"P1","name":"cp-prd-engineer-jobs"}}
+ ],
+ "child_modules":[{"address":"module.uc","resources":[
+  {"address":"module.uc.databricks_catalog.this","mode":"managed","type":"databricks_catalog","values":{"name":"energy_prd","id":"energy_prd"}},
+  {"address":"module.uc.databricks_job.old","mode":"managed","type":"databricks_job","values":{"id":"999"}},
+  {"address":"module.uc.data.databricks_current_user.me","mode":"data","type":"databricks_current_user","values":{}}
+ ]}]}}}

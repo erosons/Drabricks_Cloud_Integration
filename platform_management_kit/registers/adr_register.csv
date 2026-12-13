@@ -1,0 +1,5 @@
+adr_id,title,status,decision_date,owner,approver,file,supersedes,review_date
+ADR-0001,Unity Catalog structure: catalog per domain and environment,proposed,,Data Tech Lead,,03_strategy/adr/0001-unity-catalog-structure.md,,
+ADR-0002,Workspace topology,proposed,,Data Tech Lead,,03_strategy/adr/0002-workspace-topology.md,,
+ADR-0003,"IaC split: Terraform for platform, bundles for workloads",proposed,,Data Tech Lead,,03_strategy/adr/0003-iac-split-terraform-and-bundles.md,,
+ADR-0004,Production workload identity and credentials,proposed,,Data Tech Lead,,03_strategy/adr/0004-workload-identity.md,,
