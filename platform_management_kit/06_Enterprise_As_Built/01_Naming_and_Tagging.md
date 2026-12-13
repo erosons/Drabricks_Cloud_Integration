@@ -1,0 +1,7 @@
+# Naming and tagging standard — proposed v2.0
+Use Naming_Standard.csv as the normative candidate matrix, subject to enterprise approval. Examples use fictional ACME, energy, production and East US 2. Use lowercase, stable abbreviations, two-digit sequence; use underscores for UC identifiers and hyphens for most Azure resources. Storage accounts require compact tokens. Environment codes: dev, tst, uat, prd, dr. Region codes must be mapped to actual Azure region names. Avoid personal names, secrets and sensitive classifications in names. Validate resource-specific length, characters, scope and availability against Azure/Databricks before deployment. Do not rename existing resources automatically; some require replacement. Record exceptions and migration impact in ADR and change register.
+
+Required metadata where supported: environment, domain, application, owner_group, cost_center, criticality, data_classification, managed_by, repository, lifecycle. Where tags are unsupported, maintain equivalent inventory metadata. Do not put sensitive data in tags. Stable resource IDs, not names, are primary keys. Terraform module addresses are separate from deployed names. Enforce in CI for new resources; report legacy deviations first.
+
+Reference: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-name-rules
+Reference: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-naming

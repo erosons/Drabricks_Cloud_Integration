@@ -1,0 +1,34 @@
+Resource type,Pattern,Illustrative example,Constraint / evidence
+Databricks account,dbx-{org}-{scope},dbx-acme-enterprise,Display label; account UUID authoritative
+Workspace,dbw-{org}-{domain}-{env}-{region}-{nn},dbw-acme-energy-prd-eus2-01,Azure resource name; verify uniqueness and limits
+Resource group,rg-{org}-{domain}-{env}-{region}-{nn},rg-acme-energy-prd-eus2-01,Azure scope
+VNet,vnet-{org}-{purpose}-{env}-{region}-{nn},vnet-acme-data-prd-eus2-01,Azure scope
+Subnet,snet-{purpose}-{nn},snet-dbx-host-01,Unique within VNet
+NSG,nsg-{domain}-{purpose}-{env}-{region}-{nn},nsg-energy-dbx-prd-eus2-01,Record associated subnets
+Route table,rt-{purpose}-{env}-{region}-{nn},rt-data-prd-eus2-01,Record routes and next hops
+Private endpoint,pe-{service}-{domain}-{env}-{region}-{nn},pe-dfs-energy-prd-eus2-01,Record target subresource and DNS
+Private DNS zone,Azure service-defined zone,privatelink.dfs.core.windows.net,Do not rename service-defined zones
+Storage account,st{org}{domain}{env}{region}{nn},stacmeengprdeus201,3–24 lowercase letters/numbers; globally unique
+ADLS container,{purpose}-{domain}-{env},managed-energy-prd,3–63 lowercase letters/numbers/hyphens; no consecutive hyphens
+Key Vault,kv-{org}-{domain}-{env}-{nn},kv-acme-energy-prd-01,3–24 characters; globally unique; validate Azure rules
+Access connector,ac-dbx-{domain}-{env}-{region}-{nn},ac-dbx-energy-prd-eus2-01,Record managed identity IDs
+User assigned identity,id-{app}-{env}-{region}-{nn},id-ingest-prd-eus2-01,Record principal and client IDs
+Entra group,grp-dbx-{domain}-{env}-{role},grp-dbx-energy-prd-reader,Use object ID for identity reconciliation
+Service principal,sp-dbx-{app}-{env}-{purpose},sp-dbx-etrm-prd-ingest,Display name; app/object IDs authoritative
+Metastore,ms_{org}_{region},ms_acme_eus2,Regional metastore; record ID and assignments
+Catalog,{domain}_{env},energy_prd,UC identifier; workspace bindings explicit
+Schema,{layer}_{subject},silver_trading,UC identifier
+Table,{type}_{subject},fact_trade,Business grain documented
+Volume,vol_{purpose}_{subject},vol_landing_etrm,Record managed/external type
+Storage credential,sc_{domain}_{env}_{purpose},sc_energy_prd_managed,Record access connector and grants
+External location,el_{domain}_{env}_{purpose},el_energy_prd_landing,Record exact ABFSS path
+Job,job-{domain}-{app}-{env}-{purpose},job-energy-etrm-prd-ingest,Record job ID and run-as
+Pipeline,pl-{domain}-{app}-{env}-{layer},pl-energy-etrm-prd-silver,Record pipeline ID and mode
+SQL warehouse,wh-{domain}-{env}-{purpose},wh-energy-prd-bi,Record warehouse ID and policy
+Compute policy,cp-{env}-{persona}-{purpose},cp-prd-engineer-jobs,Record policy ID and JSON
+Event Hubs namespace,evhns-{org}-{domain}-{env}-{region}-{nn},evhns-acme-energy-prd-eus2-01,Validate global uniqueness
+Event hub,eh-{subject}-{env},eh-trades-prd,Record partitions and consumer groups
+Data Factory,adf-{org}-{domain}-{env}-{region}-{nn},adf-acme-energy-prd-eus2-01,Validate global uniqueness
+Log Analytics,law-{org}-{env}-{region}-{nn},law-acme-prd-eus2-01,Record retention and diagnostic sources
+API integration,int-{source}-{target}-{env}-{purpose},int-etrm-dbx-prd-trades,Logical integration ID; not provider resource name
+Data product,dp-{domain}-{subject}-{env},dp-energy-trades-prd,Business-facing display name may differ

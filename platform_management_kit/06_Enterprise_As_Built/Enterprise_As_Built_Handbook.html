@@ -1,0 +1,307 @@
+<html><meta charset="utf-8"><title>Gopherwood | Enterprise as-built</title><style>body{font:16px/1.55 Arial;max-width:1100px;margin:40px auto;padding:20px;color:#203449}h1,h2{color:#163d59}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #ccd6df;padding:8px;text-align:left}th{background:#163d59;color:white}tr:nth-child(even){background:#f0f5f7}pre{white-space:pre-wrap;background:#f3f6f8;padding:18px}section{margin:35px 0} @media print{section{break-before:page}}</style><h1>Gopherwood Consulting</h1><h2>Enterprise as-built architecture handbook | v2.0</h2><p>Proposed standards and editable templates; not verified deployed configuration.</p><section><h2>01 Naming and Tagging</h2><pre># Naming and tagging standard — proposed v2.0
+Use Naming_Standard.csv as the normative candidate matrix, subject to enterprise approval. Examples use fictional ACME, energy, production and East US 2. Use lowercase, stable abbreviations, two-digit sequence; use underscores for UC identifiers and hyphens for most Azure resources. Storage accounts require compact tokens. Environment codes: dev, tst, uat, prd, dr. Region codes must be mapped to actual Azure region names. Avoid personal names, secrets and sensitive classifications in names. Validate resource-specific length, characters, scope and availability against Azure/Databricks before deployment. Do not rename existing resources automatically; some require replacement. Record exceptions and migration impact in ADR and change register.
+
+Required metadata where supported: environment, domain, application, owner_group, cost_center, criticality, data_classification, managed_by, repository, lifecycle. Where tags are unsupported, maintain equivalent inventory metadata. Do not put sensitive data in tags. Stable resource IDs, not names, are primary keys. Terraform module addresses are separate from deployed names. Enforce in CI for new resources; report legacy deviations first.
+
+Reference: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-name-rules
+Reference: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-naming
+</pre></section><section><h2>02 Enterprise Architecture HLD</h2><pre># Enterprise architecture HLD
+
+Status: TEMPLATE — not verified as-built. Owner: [ ] | Version: [ ] | Evidence cutoff: [ ] | Approver: [ ]
+
+## 1. Scope and business capabilities
+[domains, products, criticality, exclusions]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 2. Account and regional metastore topology
+[IDs, regions, workspace assignments, admin ownership]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 3. Azure landing zone
+[tenant, management group, subscription, resource group, hub/spoke, routing, firewall, DNS]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 4. Data plane
+[classic compute VNet, serverless connectivity/NCC where applicable, storage, access connector]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 5. Integration context
+[Oracle/SAP/ETRM, Event Hubs, APIs, Power BI, external consumers]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 6. Architecture decisions
+[ADR IDs, alternatives, tradeoffs, exceptions]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 7. Nonfunctional requirements
+[availability, latency, throughput, RTO/RPO, cost]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 8. Evidence and approval
+[diagram date, resource inventory IDs, architect, signoff]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+</pre></section><section><h2>03 Engineering LLD</h2><pre># Engineering as-built LLD
+
+Status: TEMPLATE — not verified as-built. Owner: [ ] | Version: [ ] | Evidence cutoff: [ ] | Approver: [ ]
+
+## 1. Account
+[UUID, identity federation, SSO, provisioning, admin groups, system schemas]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 2. Workspace
+[ID, URL, SKU, region, network settings, entitlements, catalog bindings]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 3. Azure network
+[VNet/subnet CIDRs, delegation, NSG rules, UDRs, firewall, private endpoint target, DNS links]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 4. Storage
+[resource ID, HNS, containers, ABFSS paths, redundancy, retention, firewall, encryption, RBAC/ACL]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 5. Unity Catalog
+[metastore ID, catalog/schema/table/volume, ownership, grants, managed root, credential, external location]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 6. Compute
+[policy JSON, runtime, access mode, worker limits, warehouse sizing, serverless configuration]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 7. Workloads
+[job/pipeline IDs, schedules, dependencies, run-as, retry, timeout, checkpoint, notification]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 8. IaC
+[repo, commit, module address, state backend reference, deployment pipeline, drift evidence]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 9. Operations
+[dashboard, alert, runbook, SLO, recovery test, owner]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+</pre></section><section><h2>04 Security As Built</h2><pre># Security architecture and evidence
+
+Status: TEMPLATE — not verified as-built. Owner: [ ] | Version: [ ] | Evidence cutoff: [ ] | Approver: [ ]
+
+## 1. Identity
+[Entra tenant, groups, SCIM, SSO, service principal IDs, managed identities, emergency access]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 2. Authorization
+[account roles, workspace entitlements, UC grants, Azure RBAC/ACL, separation of duties]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 3. Network
+[trust zones, public access, ingress/egress, firewall rules, private endpoints, DNS resolution tests]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 4. Data protection
+[classification, encryption keys, rotation, masking, row filters, retention, exfiltration controls]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 5. Detection
+[audit sources, SIEM routing, retention, alert owners, incident response]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 6. Assurance
+[control ID, requirement, actual configuration, evidence URI, test date, result, exception expiry]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 7. Approval
+[security owner, residual risk, remediation ticket, next review]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+</pre></section><section><h2>05 Business Data Product Catalog</h2><pre># Business-facing data product documentation
+
+Status: TEMPLATE — not verified as-built. Owner: [ ] | Version: [ ] | Evidence cutoff: [ ] | Approver: [ ]
+
+## 1. Product identity
+[business name, product ID, domain, description, business owner, steward]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 2. Business definitions
+[metrics, grain, glossary, authoritative source, limitations]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 3. Lineage
+[source system, transformations, published tables, reports, downstream dependencies]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 4. Consumption
+[approved SQL warehouse, Power BI semantic model, API, access request process]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 5. Service expectations
+[freshness, availability, quality thresholds, support contact]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 6. Classification
+[business-safe label, access restrictions, permitted use]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 7. Change communication
+[release notes, breaking changes, consumer notification, approval]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+</pre></section><section><h2>06 External Integration Design</h2><pre># External integration as-built
+
+Status: TEMPLATE — not verified as-built. Owner: [ ] | Version: [ ] | Evidence cutoff: [ ] | Approver: [ ]
+
+## 1. Interface identity
+[integration ID, source/target system IDs, owners, business purpose]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 2. Contract
+[protocol, direction, endpoint reference, schema version, frequency, volume, latency]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 3. Security
+[authentication, credential reference, network path, TLS, allowlist, classification]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 4. Processing
+[CDC watermark, idempotency, retry, dead letter, reconciliation, replay]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 5. Operations
+[SLO, alert, escalation, maintenance window, recovery procedure]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+
+## 6. Evidence
+[contract location, connectivity test, sample reconciliation, approval]
+
+Actual configuration: [ ]  
+Evidence ID / URI: [ ]  
+Gap / action / owner: [ ]
+</pre></section><section><h2>07 Reference Topology</h2><pre># Reference topology (illustrative, not deployed)
+```mermaid
+flowchart LR
+  A[Databricks account] --&gt; M[Regional UC metastore]
+  A --&gt; W[Production workspace]
+  M --&gt; W
+  subgraph Azure landing zone
+    H[Hub VNet: firewall / DNS / VPN] --- S[Data spoke: classic compute]
+    S --&gt; P[Storage private endpoints]
+    P --&gt; D[ADLS Gen2: landing and managed storage]
+    I[Access connector managed identity] -. authorization .-&gt; D
+  end
+  W --&gt; S
+  W --&gt; N[Serverless compute / NCC where supported]
+  N --&gt; D
+  X[Oracle / SAP / ETRM] --&gt; E[ADF / Event Hubs / approved ingestion]
+  E --&gt; D
+  D --&gt; W
+  W --&gt; B[SQL warehouse / Power BI / API]
+```
+Account and metastore arrows denote management relationships, not packet routes. Serverless path is separate from classic VNet; verify supported private connectivity, DNS and storage access. Access connector is an identity, not a network proxy. Capture actual ingress and egress separately; include source/destination, protocol, port, DNS, route, identity and evidence. No topology above is asserted to exist.
+</pre></section><section><h2>08 Publication and Maintenance</h2><pre># Documentation operating model
+Repository is authoritative for versioned technical documents and evidence references; publish approved audience-specific views to SharePoint or the enterprise portal. Restrict security diagrams, network addresses, identity details and evidence to authorized readers. Business views expose product names, definitions, owners, freshness and access process, not privileged infrastructure details. Never store secrets or raw Terraform state in documentation.
+
+Workflow: discover via read-only Azure Resource Graph, Databricks account/workspace APIs and UC metadata; reconcile against Terraform plan/state in approved environment; assign asset IDs; collect evidence; review with owners; approve; publish; refresh after change and monthly drift review. Record unavailable evidence explicitly. Each change ticket includes affected asset IDs, diagram updates, naming check, control evidence and publication update. Use Roadmap_Extension.csv alongside original workbook; it is not automatically synchronized. EA approves architecture and naming, Security approves controls and exceptions, business owners approve product definitions, platform lead maintains inventory. Client retains approval authority unless delegated.
+</pre></section><section><h2>Naming Standard</h2><table><tr><th>Resource type</th><th>Pattern</th><th>Illustrative example</th><th>Constraint / evidence</th></tr><tr><td>Databricks account</td><td>dbx-{org}-{scope}</td><td>dbx-acme-enterprise</td><td>Display label; account UUID authoritative</td></tr><tr><td>Workspace</td><td>dbw-{org}-{domain}-{env}-{region}-{nn}</td><td>dbw-acme-energy-prd-eus2-01</td><td>Azure resource name; verify uniqueness and limits</td></tr><tr><td>Resource group</td><td>rg-{org}-{domain}-{env}-{region}-{nn}</td><td>rg-acme-energy-prd-eus2-01</td><td>Azure scope</td></tr><tr><td>VNet</td><td>vnet-{org}-{purpose}-{env}-{region}-{nn}</td><td>vnet-acme-data-prd-eus2-01</td><td>Azure scope</td></tr><tr><td>Subnet</td><td>snet-{purpose}-{nn}</td><td>snet-dbx-host-01</td><td>Unique within VNet</td></tr><tr><td>NSG</td><td>nsg-{domain}-{purpose}-{env}-{region}-{nn}</td><td>nsg-energy-dbx-prd-eus2-01</td><td>Record associated subnets</td></tr><tr><td>Route table</td><td>rt-{purpose}-{env}-{region}-{nn}</td><td>rt-data-prd-eus2-01</td><td>Record routes and next hops</td></tr><tr><td>Private endpoint</td><td>pe-{service}-{domain}-{env}-{region}-{nn}</td><td>pe-dfs-energy-prd-eus2-01</td><td>Record target subresource and DNS</td></tr><tr><td>Private DNS zone</td><td>Azure service-defined zone</td><td>privatelink.dfs.core.windows.net</td><td>Do not rename service-defined zones</td></tr><tr><td>Storage account</td><td>st{org}{domain}{env}{region}{nn}</td><td>stacmeengprdeus201</td><td>3–24 lowercase letters/numbers; globally unique</td></tr><tr><td>ADLS container</td><td>{purpose}-{domain}-{env}</td><td>managed-energy-prd</td><td>3–63 lowercase letters/numbers/hyphens; no consecutive hyphens</td></tr><tr><td>Key Vault</td><td>kv-{org}-{domain}-{env}-{nn}</td><td>kv-acme-energy-prd-01</td><td>3–24 characters; globally unique; validate Azure rules</td></tr><tr><td>Access connector</td><td>ac-dbx-{domain}-{env}-{region}-{nn}</td><td>ac-dbx-energy-prd-eus2-01</td><td>Record managed identity IDs</td></tr><tr><td>User assigned identity</td><td>id-{app}-{env}-{region}-{nn}</td><td>id-ingest-prd-eus2-01</td><td>Record principal and client IDs</td></tr><tr><td>Entra group</td><td>grp-dbx-{domain}-{env}-{role}</td><td>grp-dbx-energy-prd-reader</td><td>Use object ID for identity reconciliation</td></tr><tr><td>Service principal</td><td>sp-dbx-{app}-{env}-{purpose}</td><td>sp-dbx-etrm-prd-ingest</td><td>Display name; app/object IDs authoritative</td></tr><tr><td>Metastore</td><td>ms_{org}_{region}</td><td>ms_acme_eus2</td><td>Regional metastore; record ID and assignments</td></tr><tr><td>Catalog</td><td>{domain}_{env}</td><td>energy_prd</td><td>UC identifier; workspace bindings explicit</td></tr><tr><td>Schema</td><td>{layer}_{subject}</td><td>silver_trading</td><td>UC identifier</td></tr><tr><td>Table</td><td>{type}_{subject}</td><td>fact_trade</td><td>Business grain documented</td></tr><tr><td>Volume</td><td>vol_{purpose}_{subject}</td><td>vol_landing_etrm</td><td>Record managed/external type</td></tr><tr><td>Storage credential</td><td>sc_{domain}_{env}_{purpose}</td><td>sc_energy_prd_managed</td><td>Record access connector and grants</td></tr><tr><td>External location</td><td>el_{domain}_{env}_{purpose}</td><td>el_energy_prd_landing</td><td>Record exact ABFSS path</td></tr><tr><td>Job</td><td>job-{domain}-{app}-{env}-{purpose}</td><td>job-energy-etrm-prd-ingest</td><td>Record job ID and run-as</td></tr><tr><td>Pipeline</td><td>pl-{domain}-{app}-{env}-{layer}</td><td>pl-energy-etrm-prd-silver</td><td>Record pipeline ID and mode</td></tr><tr><td>SQL warehouse</td><td>wh-{domain}-{env}-{purpose}</td><td>wh-energy-prd-bi</td><td>Record warehouse ID and policy</td></tr><tr><td>Compute policy</td><td>cp-{env}-{persona}-{purpose}</td><td>cp-prd-engineer-jobs</td><td>Record policy ID and JSON</td></tr><tr><td>Event Hubs namespace</td><td>evhns-{org}-{domain}-{env}-{region}-{nn}</td><td>evhns-acme-energy-prd-eus2-01</td><td>Validate global uniqueness</td></tr><tr><td>Event hub</td><td>eh-{subject}-{env}</td><td>eh-trades-prd</td><td>Record partitions and consumer groups</td></tr><tr><td>Data Factory</td><td>adf-{org}-{domain}-{env}-{region}-{nn}</td><td>adf-acme-energy-prd-eus2-01</td><td>Validate global uniqueness</td></tr><tr><td>Log Analytics</td><td>law-{org}-{env}-{region}-{nn}</td><td>law-acme-prd-eus2-01</td><td>Record retention and diagnostic sources</td></tr><tr><td>API integration</td><td>int-{source}-{target}-{env}-{purpose}</td><td>int-etrm-dbx-prd-trades</td><td>Logical integration ID; not provider resource name</td></tr><tr><td>Data product</td><td>dp-{domain}-{subject}-{env}</td><td>dp-energy-trades-prd</td><td>Business-facing display name may differ</td></tr></table></section><section><h2>Roadmap Extension</h2><table><tr><th>ID</th><th>Days</th><th>Original work packages</th><th>Activity</th><th>Proposed owner</th><th>Acceptance criteria</th></tr><tr><td>AB01</td><td>1–10</td><td>WP01, WP02</td><td>Inventory account/workspace/Azure/UC/external assets</td><td>Platform lead</td><td>IDs and owners reconciled; unknowns logged</td></tr><tr><td>AB02</td><td>5–15</td><td>WP02, WP19</td><td>Approve naming and tagging matrix</td><td>Enterprise architect</td><td>Standards and exceptions process signed</td></tr><tr><td>AB03</td><td>10–30</td><td>WP02, WP07</td><td>Publish HLD and engineering LLD baseline</td><td>Cloud architect</td><td>Diagrams reconcile to asset and dependency IDs</td></tr><tr><td>AB04</td><td>10–35</td><td>WP03–07, WP15</td><td>Publish security evidence pack</td><td>Security lead</td><td>Controls tested or gaps assigned</td></tr><tr><td>AB05</td><td>15–40</td><td>WP05, WP18</td><td>Publish business data product catalog</td><td>Data governance lead</td><td>Owners and consumption paths confirmed</td></tr><tr><td>AB06</td><td>15–45</td><td>WP01, WP16</td><td>Document external interfaces and contracts</td><td>Integration lead</td><td>Critical interfaces tested and owned</td></tr><tr><td>AB07</td><td>30–60</td><td>WP19</td><td>Implement naming validation in CI and drift reporting</td><td>DevOps lead</td><td>New deployments checked; legacy exceptions tracked</td></tr><tr><td>AB08</td><td>45–75</td><td>WP09–18</td><td>Link cost, telemetry, SLO and recovery evidence</td><td>SRE / FinOps</td><td>Critical assets linked to dashboards and runbooks</td></tr><tr><td>AB09</td><td>75–90</td><td>WP20</td><td>Approve audience views and operational handover</td><td>Platform lead</td><td>EA/security/business signoff; review cadence agreed</td></tr></table></section></html>

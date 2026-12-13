@@ -1,0 +1,10 @@
+ID,Days,Original work packages,Activity,Proposed owner,Acceptance criteria
+AB01,1–10,"WP01, WP02",Inventory account/workspace/Azure/UC/external assets,Platform lead,IDs and owners reconciled; unknowns logged
+AB02,5–15,"WP02, WP19",Approve naming and tagging matrix,Enterprise architect,Standards and exceptions process signed
+AB03,10–30,"WP02, WP07",Publish HLD and engineering LLD baseline,Cloud architect,Diagrams reconcile to asset and dependency IDs
+AB04,10–35,"WP03–07, WP15",Publish security evidence pack,Security lead,Controls tested or gaps assigned
+AB05,15–40,"WP05, WP18",Publish business data product catalog,Data governance lead,Owners and consumption paths confirmed
+AB06,15–45,"WP01, WP16",Document external interfaces and contracts,Integration lead,Critical interfaces tested and owned
+AB07,30–60,WP19,Implement naming validation in CI and drift reporting,DevOps lead,New deployments checked; legacy exceptions tracked
+AB08,45–75,WP09–18,"Link cost, telemetry, SLO and recovery evidence",SRE / FinOps,Critical assets linked to dashboards and runbooks
+AB09,75–90,WP20,Approve audience views and operational handover,Platform lead,EA/security/business signoff; review cadence agreed
