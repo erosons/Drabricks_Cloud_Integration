@@ -35,7 +35,7 @@ jobs:
           git diff --exit-code -- 06_as_built/generated 06_as_built/example_generated \
             || (echo "::error::Run 'make as-built demo' and commit the result" && exit 1)
       - name: Docs build
-        run: mkdocs build --strict
+        run: python tools/stage_docs.py && mkdocs build --strict
 
   terraform:
     runs-on: ubuntu-latest
