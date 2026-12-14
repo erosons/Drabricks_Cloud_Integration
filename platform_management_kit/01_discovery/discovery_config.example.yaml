@@ -1,0 +1,24 @@
+# Copy to discovery_config.yaml (git-ignored) and run:
+#   python tools/discover.py all --config 01_discovery/discovery_config.yaml
+#
+# Profiles refer to ~/.databrickscfg entries. Use a read-only identity:
+#   account  : account admin is required by the account APIs; use it read-only and log usage
+#   workspace: workspace admin (read) + USE CATALOG/BROWSE on catalogs, or metastore admin
+#   azure    : Reader on each subscription (az login)
+
+account_profile: ACCOUNT
+
+workspaces:
+  - profile: DEV
+    label: dbw-dev
+    environment: dev
+    domain: shared
+  - profile: PRD
+    label: dbw-prd
+    environment: prd
+    domain: shared
+    deep: true          # also enumerate volumes (slower on large metastores)
+
+azure:
+  subscriptions:
+    - 00000000-0000-0000-0000-000000000000

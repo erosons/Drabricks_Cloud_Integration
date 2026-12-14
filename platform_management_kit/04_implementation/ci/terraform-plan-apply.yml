@@ -1,0 +1,75 @@
+# Template: copy to <platform-iac-repo>/.github/workflows/terraform.yml
+# PR   -> fmt, validate, tflint, plan (posted as artifact), naming check on planned resources
+# main -> apply with environment approval
+# Auth: Azure OIDC (azure/login) for both azurerm backend and the Databricks provider (azure-cli auth).
+name: terraform
+
+on:
+  pull_request:
+    paths: ["terraform/**"]
+  push:
+    branches: [main]
+    paths: ["terraform/**"]
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        root: [account, workspace-prd, uc-energy]      # one entry per root module
+    defaults:
+      run:
+        working-directory: terraform/live/${{ matrix.root }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: terraform fmt -check -recursive
+      - run: terraform init -input=false -backend-config=backend.hcl
+        env: { ARM_USE_OIDC: "true", ARM_USE_AZUREAD: "true" }
+      - run: terraform validate
+      - run: terraform plan -input=false -out=tfplan
+        env: { ARM_USE_OIDC: "true", ARM_USE_AZUREAD: "true" }
+      - name: naming check on planned resources
+        run: |
+          terraform show -json tfplan > plan.json
+          python3 ${{ github.workspace }}/platform_management_kit/tools/plan_names.py plan.json > planned_names.csv
+          python3 ${{ github.workspace }}/platform_management_kit/tools/validate_names.py --names planned_names.csv --strict
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tfplan-${{ matrix.root }}
+          path: terraform/live/${{ matrix.root }}/tfplan
+
+  apply:
+    if: github.event_name == 'push'
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: platform-prd   # required reviewers
+    strategy:
+      max-parallel: 1
+      matrix:
+        root: [account, workspace-prd, uc-energy]
+    defaults:
+      run:
+        working-directory: terraform/live/${{ matrix.root }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: terraform init -input=false -backend-config=backend.hcl
+        env: { ARM_USE_OIDC: "true", ARM_USE_AZUREAD: "true" }
+      - run: terraform apply -input=false -auto-approve
+        env: { ARM_USE_OIDC: "true", ARM_USE_AZUREAD: "true" }

@@ -1,0 +1,20 @@
+resources:
+  pipelines:
+    product_pipeline:
+      name: pl-${var.domain}-${var.product}-${var.environment}-silver
+      catalog: ${var.catalog}
+      schema: silver_${var.product}
+      serverless: true
+      photon: true
+      channel: CURRENT
+      continuous: false
+      libraries:
+        - file:
+            path: ../src/pipelines/silver.py
+      configuration:
+        source_path: /Volumes/${var.catalog}/bronze_${var.product}/landing
+      tags:
+        domain: ${var.domain}
+        cost_center: ${var.cost_center}
+        owner_group: ${var.owner_group}
+        environment: ${var.environment}

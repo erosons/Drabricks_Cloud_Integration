@@ -1,0 +1,271 @@
+# Canonical register schema — single source of truth for every CSV in registers/.
+#
+# Each register declares:
+#   file:     CSV file name in registers/
+#   key:      primary-key column (must be unique, non-empty)
+#   columns:  ordered list; header row must match exactly
+#   required: columns that must be non-empty on every row
+#   refs:     foreign keys  column -> "register.key_column"  (blank values allowed)
+#   enums:    allowed values for a column (blank allowed unless also required)
+#
+# tools/validate_registers.py enforces this file. Change the schema here first,
+# then update the CSV header; CI fails on any mismatch.
+
+version: 3.0
+
+registers:
+
+  # ---------------------------------------------------------------- inventory
+  asset:
+    file: asset_register.csv
+    description: Every account, cloud and Databricks asset. Replaces v1 Asset_Inventory + v2 Asset_Register.
+    key: asset_id
+    columns: [asset_id, parent_asset_id, resource_type, actual_name, expected_name, provider_id,
+              account_id, workspace_id, subscription_id, region, environment, domain, owner_group,
+              cost_center, criticality, managed_by, terraform_address, discovered_by, evidence_id,
+              verified_at, status]
+    required: [asset_id, resource_type, actual_name, status]
+    refs:
+      parent_asset_id: asset.asset_id
+      evidence_id: evidence.evidence_id
+    enums:
+      environment: [dev, tst, uat, prd, dr, shared, sandbox]
+      criticality: [tier0, tier1, tier2, tier3]
+      managed_by: [terraform, bundle, manual, unknown]
+      status: [discovered, verified, drift, orphaned, decommissioned]
+
+  dependency:
+    file: dependency_register.csv
+    key: dependency_id
+    columns: [dependency_id, source_asset_id, target_asset_id, relationship, protocol, port,
+              identity_id, network_path, evidence_id, owner]
+    required: [dependency_id, source_asset_id, target_asset_id, relationship]
+    refs:
+      source_asset_id: asset.asset_id
+      target_asset_id: asset.asset_id
+      identity_id: asset.asset_id
+      evidence_id: evidence.evidence_id
+
+  integration:
+    file: integration_register.csv
+    key: integration_id
+    columns: [integration_id, source_asset_id, target_asset_id, direction, protocol, contract_uri,
+              identity_id, network_path, frequency, replay_method, reconciliation, owner, slo,
+              evidence_id]
+    required: [integration_id, direction, owner]
+    refs:
+      source_asset_id: asset.asset_id
+      target_asset_id: asset.asset_id
+      evidence_id: evidence.evidence_id
+    enums:
+      direction: [inbound, outbound, bidirectional]
+
+  data_product:
+    file: data_product_register.csv
+    key: product_id
+    columns: [product_id, business_name, domain, owner, steward, source_asset_ids,
+              published_asset_ids, grain, freshness_slo, quality_slo, classification,
+              access_process, support_contact]
+    required: [product_id, business_name, domain, owner]
+    enums:
+      classification: [public, internal, confidential, restricted]
+
+  # ----------------------------------------------------------------- security
+  access_matrix:
+    file: access_matrix.csv
+    key: access_id
+    columns: [access_id, persona, group, workspace, securable_type, securable, privilege,
+              expected, actual, test_type, evidence_id]
+    required: [access_id, persona, group, securable, privilege, expected]
+    refs:
+      evidence_id: evidence.evidence_id
+    enums:
+      expected: [allow, deny]
+      actual: [allow, deny, untested]
+      test_type: [positive, negative, storage_bypass]
+
+  control:
+    file: control_register.csv
+    description: Merges v1 Control_Register and v2 Security_Evidence.
+    key: control_id
+    columns: [control_id, domain, scope_asset_id, requirement, expected_control, observed_state,
+              gap, severity, result, test_date, owner, due_date, exception_expiry, evidence_id,
+              approval]
+    required: [control_id, domain, requirement]
+    refs:
+      scope_asset_id: asset.asset_id
+      evidence_id: evidence.evidence_id
+    enums:
+      domain: [identity, authorization, network, data_protection, detection, finops, reliability, sdlc]
+      severity: [critical, high, medium, low]
+      result: [pass, fail, partial, not_tested, exception]
+
+  # --------------------------------------------------------------- operations
+  slo:
+    file: slo_register.csv
+    key: slo_id
+    columns: [slo_id, application, asset_id, owner, sli, target, window, data_source, actual,
+              error_budget, escalation]
+    required: [slo_id, application, sli, target]
+    refs:
+      asset_id: asset.asset_id
+
+  alert:
+    file: alert_register.csv
+    key: alert_id
+    columns: [alert_id, signal, source_query, threshold, window, owner, route, runbook,
+              slo_id, test_result]
+    required: [alert_id, signal, owner, route]
+    refs:
+      slo_id: slo.slo_id
+
+  dr_test:
+    file: dr_test_register.csv
+    key: test_id
+    columns: [test_id, application, scenario, rto_target, rpo_target, start, restore_time,
+              data_loss, result, evidence_id, approver]
+    required: [test_id, application, scenario]
+    refs:
+      evidence_id: evidence.evidence_id
+
+  cost_allocation:
+    file: cost_allocation.csv
+    key: allocation_id
+    columns: [allocation_id, period, workspace_id, application, cost_center, sku, usage_unit,
+              quantity, contract_rate, actual_cost, allocation_method, owner]
+    required: [allocation_id, period, allocation_method]
+    enums:
+      allocation_method: [tag, job_owner, warehouse_owner, workspace_default, manual_mapping]
+
+  # ------------------------------------------------------------ delivery/gov
+  backlog:
+    file: backlog.csv
+    description: Merges v1 Technical_Backlog and v2 Roadmap_Extension into one task register.
+    key: task_id
+    columns: [task_id, work_package, phase, days, task, owner, status, evidence_id, approval]
+    required: [task_id, work_package, phase, task, status]
+    refs:
+      evidence_id: evidence.evidence_id
+    enums:
+      phase: [mobilize, discover, assess, strategize, implement, operate, handover]
+      status: [not_started, in_progress, blocked, done, deferred]
+
+  raid:
+    file: raid_register.csv
+    key: raid_id
+    columns: [raid_id, type, title, description, impact, likelihood, owner, mitigation,
+              due_date, status, linked_ids]
+    required: [raid_id, type, title, owner, status]
+    enums:
+      type: [risk, assumption, issue, dependency]
+      impact: [critical, high, medium, low]
+      likelihood: [high, medium, low]
+      status: [open, mitigating, closed, accepted]
+
+  adr:
+    file: adr_register.csv
+    description: Index only. The decision body lives in 03_strategy/adr/NNNN-*.md.
+    key: adr_id
+    columns: [adr_id, title, status, decision_date, owner, approver, file, supersedes, review_date]
+    required: [adr_id, title, status, file]
+    enums:
+      status: [proposed, accepted, superseded, rejected]
+
+  change:
+    file: change_register.csv
+    key: change_id
+    columns: [change_id, scope, affected_asset_ids, risk, test_plan, rollback_plan, window,
+              approver, result, docs_updated]
+    required: [change_id, scope, risk]
+    enums:
+      risk: [high, medium, low]
+      docs_updated: ["yes", "no", "n/a"]
+
+  evidence:
+    file: evidence_register.csv
+    description: Every evidence_id referenced anywhere must resolve here.
+    key: evidence_id
+    columns: [evidence_id, title, type, uri, collected_by, collected_at, classification, retention]
+    required: [evidence_id, title, type, uri]
+    enums:
+      type: [export, screenshot, query_result, test_log, document, approval, terraform_plan]
+      classification: [internal, confidential, restricted]
+
+  weekly_status:
+    file: weekly_status.csv
+    key: week
+    columns: [week, milestone, completed, next_actions, blockers, decision_required, rag, owner]
+    required: [week, rag]
+    enums:
+      rag: [green, amber, red]
+
+  # ---------------------------------------------------------- strategy/assess
+  maturity:
+    file: maturity_scorecard.csv
+    key: capability_id
+    columns: [capability_id, pillar, capability, current_score, target_score, evidence_id,
+              finding, recommendation, priority]
+    required: [capability_id, pillar, capability]
+    refs:
+      evidence_id: evidence.evidence_id
+    enums:
+      pillar: [data_governance, interoperability, operational_excellence, security,
+               reliability, performance, cost_optimization]
+      priority: [p1, p2, p3]
+
+  migration_object:
+    file: migration_inventory.csv
+    description: Source-system object inventory for migration / modernization programs.
+    key: object_id
+    columns: [object_id, source_system, source_object, object_type, size_gb, row_count,
+              change_pattern, target_asset_id, wave, slice, ingestion_pattern, status, owner]
+    required: [object_id, source_system, source_object, status]
+    refs:
+      target_asset_id: asset.asset_id
+    enums:
+      object_type: [table, view, procedure, package, job, report, file, api]
+      change_pattern: [append, upsert, full_refresh, cdc, scd2, unknown]
+      ingestion_pattern: [lakeflow_connect, autoloader, cdc_stream, jdbc_batch, federation, partner_tool]
+      status: [inventoried, designed, built, parallel_run, reconciled, cutover, decommissioned]
+
+  reconciliation:
+    file: reconciliation_register.csv
+    key: recon_id
+    columns: [recon_id, object_id, check_type, source_value, target_value, tolerance,
+              result, run_at, evidence_id]
+    required: [recon_id, object_id, check_type]
+    refs:
+      object_id: migration_object.object_id
+      evidence_id: evidence.evidence_id
+    enums:
+      check_type: [row_count, sum_measure, hash_sample, schema, freshness, business_kpi]
+      result: [pass, fail, within_tolerance]
+
+  # ---------------------------------------------------------------- standards
+  naming_standard:
+    file: naming_standard.csv
+    key: resource_type
+    columns: [resource_type, pattern, regex, example, constraint]
+    required: [resource_type, pattern, regex]
+
+  naming_exception:
+    file: naming_exceptions.csv
+    key: exception_id
+    columns: [exception_id, asset_id, actual_name, expected_name, reason, replacement_risk,
+              adr_id, approver, expiry, status]
+    required: [exception_id, asset_id, actual_name, status]
+    refs:
+      asset_id: asset.asset_id
+      adr_id: adr.adr_id
+    enums:
+      status: [proposed, approved, expired, remediated]
+
+  publication:
+    file: publication_register.csv
+    key: document_id
+    columns: [document_id, audience, owner, version, classification, approved_uri,
+              evidence_cutoff, review_date, approver, status]
+    required: [document_id, audience, owner, status]
+    enums:
+      audience: [executive, architecture, engineering, security, business, operations]
+      status: [draft, in_review, approved, published, retired]

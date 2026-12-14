@@ -1,0 +1,1 @@
+asset_id,parent_asset_id,resource_type,actual_name,expected_name,provider_id,account_id,workspace_id,subscription_id,region,environment,domain,owner_group,cost_center,criticality,managed_by,terraform_address,discovered_by,evidence_id,verified_at,status

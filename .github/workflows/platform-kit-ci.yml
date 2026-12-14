@@ -1,0 +1,54 @@
+name: platform-kit-ci
+
+on:
+  pull_request:
+    paths: ["platform_management_kit/**", ".github/workflows/platform-kit-ci.yml"]
+  push:
+    branches: [main]
+    paths: ["platform_management_kit/**", ".github/workflows/platform-kit-ci.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: platform_management_kit
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Validate registers
+        run: python tools/validate_registers.py
+      - name: Unit tests (tools + bundle template)
+        run: python -m pytest tools/tests 04_implementation/bundle_template/tests -q
+      - name: Naming report (non-blocking for legacy inventory)
+        run: python tools/validate_names.py
+      - name: Generated as-built is up to date
+        run: |
+          python tools/generate_as_built.py
+          python tools/demo.py
+          git diff --exit-code -- 06_as_built/generated 06_as_built/example_generated \
+            || (echo "::error::Run 'make as-built demo' and commit the result" && exit 1)
+      - name: Docs build
+        run: python tools/stage_docs.py && mkdocs build --strict
+
+  terraform:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        dir:
+          - 04_implementation/terraform/modules/uc_domain_catalog
+          - 04_implementation/terraform/modules/compute_policies
+          - 04_implementation/terraform/examples/uc_energy_prd
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+        working-directory: platform_management_kit/${{ matrix.dir }}
+      - run: terraform init -backend=false -input=false && terraform validate
+        working-directory: platform_management_kit/${{ matrix.dir }}

@@ -1,0 +1,37 @@
+resources:
+  jobs:
+    product_job:
+      name: job-${var.domain}-${var.product}-${var.environment}-refresh
+      max_concurrent_runs: 1
+      timeout_seconds: 7200
+      schedule:
+        quartz_cron_expression: "0 0 5 * * ?"
+        timezone_id: America/Chicago
+        pause_status: UNPAUSED
+      email_notifications:
+        on_failure:
+          - ${var.alert_email}
+      health:
+        rules:
+          - metric: RUN_DURATION_SECONDS
+            op: GREATER_THAN
+            value: 3600
+      tasks:
+        - task_key: refresh_silver
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.product_pipeline.id}
+        - task_key: quality_gate
+          depends_on: [{task_key: refresh_silver}]
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/lib/quality_gate.py
+            parameters: ["--catalog", "${var.catalog}", "--schema", "silver_${var.product}"]
+      environments:
+        - environment_key: default
+          spec:
+            client: "2"
+      tags:
+        domain: ${var.domain}
+        cost_center: ${var.cost_center}
+        owner_group: ${var.owner_group}
+        environment: ${var.environment}

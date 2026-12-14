@@ -1,0 +1,118 @@
+site_name: Databricks Platform — Discovery, Strategy & As-Built
+site_description: Data Tech Lead toolkit for an existing Azure Databricks platform
+docs_dir: .docs_src
+site_dir: site
+exclude_docs: |
+  *.csv
+  *.yaml
+  *.sql
+  *.kql
+  *.json
+  *.tf
+  *.yml
+not_in_nav: |
+  /01_discovery/sql/*.md
+  /06_as_built/example_generated/*
+  /registers/schema/*
+theme:
+  name: material
+  features: [navigation.sections, navigation.indexes, search.highlight, content.code.copy]
+markdown_extensions:
+  - tables
+  - admonition
+  - toc: {permalink: true}
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+  - Home: README.md
+  - Charter:
+      - Tech lead charter: 00_charter/tech_lead_charter.md
+      - RACI: 00_charter/raci.md
+      - 90-day delivery plan: 00_charter/delivery_plan.md
+  - Discovery:
+      - Playbook: 01_discovery/README.md
+      - Interview guide: 01_discovery/interview_guide.md
+      - SQL pack: 01_discovery/sql/00_README.md
+  - Assessment:
+      - Method and rubric: 02_assessment/README.md
+      - Findings report template: 02_assessment/findings_report_template.md
+  - Strategy:
+      - Overview: 03_strategy/README.md
+      - Target state: 03_strategy/target_state_architecture.md
+      - Roadmap: 03_strategy/roadmap.md
+      - Migration playbook: 03_strategy/migration_playbook.md
+      - Reference control plane: 03_strategy/reference_control_plane.md
+      - ADRs:
+          - Template: 03_strategy/adr/0000-template.md
+          - 0001 UC structure: 03_strategy/adr/0001-unity-catalog-structure.md
+          - 0002 Workspace topology: 03_strategy/adr/0002-workspace-topology.md
+          - 0003 Terraform vs bundles: 03_strategy/adr/0003-iac-split-terraform-and-bundles.md
+          - 0004 Workload identity: 03_strategy/adr/0004-workload-identity.md
+  - Implementation:
+      - Overview: 04_implementation/README.md
+      - Compute policies: 04_implementation/policies/README.md
+      - Bundle template: 04_implementation/bundle_template/README.md
+      - CI/CD templates: 04_implementation/ci/README.md
+      - UC catalog module: 04_implementation/terraform/modules/uc_domain_catalog/README.md
+  - Standards:
+      - Overview: 05_standards/README.md
+      - Naming and tagging: 05_standards/naming_and_tagging.md
+      - Medallion and domains: 05_standards/medallion_and_domains.md
+      - Ingestion: 05_standards/ingestion.md
+      - Pipelines: 05_standards/pipelines.md
+      - SDLC and bundles: 05_standards/sdlc_and_bundles.md
+      - Testing and quality: 05_standards/testing_and_quality.md
+      - Data modelling: 05_standards/data_modeling.md
+      - Security and access: 05_standards/security_and_access.md
+      - Sharing, federation and AI: 05_standards/sharing_federation_and_ai.md
+  - As-built:
+      - How it works: 06_as_built/README.md
+      - Generated:
+          - Summary: 06_as_built/generated/index.md
+          - Workspaces: 06_as_built/generated/workspaces.md
+          - Unity Catalog: 06_as_built/generated/unity_catalog.md
+          - Network: 06_as_built/generated/network_topology.md
+          - Inventory: 06_as_built/generated/asset_inventory.md
+          - Controls and evidence: 06_as_built/generated/controls_and_evidence.md
+          - Ownership gaps: 06_as_built/generated/ownership_gaps.md
+          - Products and integrations: 06_as_built/generated/products_and_integrations.md
+      - Curated templates:
+          - Enterprise HLD: 06_as_built/templates/01_enterprise_architecture_hld.md
+          - Engineering LLD: 06_as_built/templates/02_engineering_lld.md
+          - Security as-built: 06_as_built/templates/03_security_as_built.md
+          - Data product catalog: 06_as_built/templates/04_data_product_catalog.md
+          - External integration: 06_as_built/templates/05_external_integration.md
+          - Reference topology: 06_as_built/templates/06_reference_topology.md
+      - Publication and maintenance: 06_as_built/publication_and_maintenance.md
+      - Example (fictional): 06_as_built/example_generated/index.md
+  - Operations:
+      - Overview: 07_operations/README.md
+      - Incident and recovery: 07_operations/runbooks/incident_and_recovery.md
+      - Weekly review: 07_operations/runbooks/finops_weekly_review.md
+      - Platform change: 07_operations/runbooks/platform_change.md
+  - Work packages:
+      - WP01 Inventory: work_packages/WP01_inventory.md
+      - WP02 As-built architecture: work_packages/WP02_as_built_architecture.md
+      - WP03 Identity: work_packages/WP03_identity_and_account_administration.md
+      - WP04 Workspace isolation: work_packages/WP04_workspace_isolation.md
+      - WP05 UC governance: work_packages/WP05_unity_catalog_governance.md
+      - WP06 Machine identities: work_packages/WP06_machine_identities_and_secrets.md
+      - WP07 Network security: work_packages/WP07_network_security.md
+      - WP08 Telemetry: work_packages/WP08_system_telemetry_foundation.md
+      - WP09 Cost baseline: work_packages/WP09_cost_baseline.md
+      - WP10 Cost attribution: work_packages/WP10_cost_attribution.md
+      - WP11 Compute guardrails: work_packages/WP11_compute_guardrails.md
+      - WP12 Budgets: work_packages/WP12_budgets_and_anomalies.md
+      - WP13 Job monitoring: work_packages/WP13_job_and_pipeline_monitoring.md
+      - WP14 Compute/SQL monitoring: work_packages/WP14_compute_and_sql_monitoring.md
+      - WP15 Audit and threat: work_packages/WP15_audit_and_threat_monitoring.md
+      - WP16 Reliability and SLOs: work_packages/WP16_reliability_and_slos.md
+      - WP17 Disaster recovery: work_packages/WP17_disaster_recovery.md
+      - WP18 Data quality: work_packages/WP18_data_quality_controls.md
+      - WP19 Terraform and CI/CD: work_packages/WP19_terraform_and_ci_cd.md
+      - WP20 Operating model: work_packages/WP20_operating_model.md
+  - Registers: registers/README.md
+  - Changelog: CHANGELOG.md

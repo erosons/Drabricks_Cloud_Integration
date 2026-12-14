@@ -1,0 +1,34 @@
+resource_type,pattern,regex,example,constraint
+Databricks account,dbx-{org}-{scope},^dbx\-[a-z0-9]+\-[a-z0-9]+$,dbx-acme-enterprise,Display label; account UUID authoritative
+Workspace,dbw-{org}-{domain}-{env}-{region}-{nn},^dbw\-[a-z0-9]+\-[a-z0-9]+\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+\-\d{2}$,dbw-acme-energy-prd-eus2-01,Azure resource name; verify uniqueness and limits
+Resource group,rg-{org}-{domain}-{env}-{region}-{nn},^rg\-[a-z0-9]+\-[a-z0-9]+\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+\-\d{2}$,rg-acme-energy-prd-eus2-01,Azure scope
+VNet,vnet-{org}-{purpose}-{env}-{region}-{nn},^vnet\-[a-z0-9]+\-[a-z0-9]+(?:\-[a-z0-9]+)*\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+\-\d{2}$,vnet-acme-data-prd-eus2-01,Azure scope
+Subnet,snet-{purpose}-{nn},^snet\-[a-z0-9]+(?:\-[a-z0-9]+)*\-\d{2}$,snet-dbx-host-01,Unique within VNet
+NSG,nsg-{domain}-{purpose}-{env}-{region}-{nn},^nsg\-[a-z0-9]+\-[a-z0-9]+(?:\-[a-z0-9]+)*\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+\-\d{2}$,nsg-energy-dbx-prd-eus2-01,Record associated subnets
+Route table,rt-{purpose}-{env}-{region}-{nn},^rt\-[a-z0-9]+(?:\-[a-z0-9]+)*\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+\-\d{2}$,rt-data-prd-eus2-01,Record routes and next hops
+Private endpoint,pe-{service}-{domain}-{env}-{region}-{nn},^pe\-[a-z0-9]+\-[a-z0-9]+\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+\-\d{2}$,pe-dfs-energy-prd-eus2-01,Record target subresource and DNS
+Private DNS zone,Azure service-defined zone,^privatelink\..+$,privatelink.dfs.core.windows.net,Do not rename service-defined zones
+Storage account,st{org}{domain}{env}{region}{nn},^st[a-z0-9]+[a-z0-9]+(?:dev|tst|uat|prd|dr)[a-z0-9]+\d{2}$,stacmeengprdeus201,3–24 lowercase letters/numbers; globally unique
+ADLS container,{purpose}-{domain}-{env},^[a-z0-9]+(?:\-[a-z0-9]+)*\-[a-z0-9]+\-(?:dev|tst|uat|prd|dr)$,managed-energy-prd,3–63 lowercase letters/numbers/hyphens; no consecutive hyphens
+Key Vault,kv-{org}-{domain}-{env}-{nn},^kv\-[a-z0-9]+\-[a-z0-9]+\-(?:dev|tst|uat|prd|dr)\-\d{2}$,kv-acme-energy-prd-01,3–24 characters; globally unique; validate Azure rules
+Access connector,ac-dbx-{domain}-{env}-{region}-{nn},^ac\-dbx\-[a-z0-9]+\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+\-\d{2}$,ac-dbx-energy-prd-eus2-01,Record managed identity IDs
+User assigned identity,id-{app}-{env}-{region}-{nn},^id\-[a-z0-9]+(?:\-[a-z0-9]+)*\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+\-\d{2}$,id-ingest-prd-eus2-01,Record principal and client IDs
+Entra group,grp-dbx-{domain}-{env}-{role},^grp\-dbx\-[a-z0-9]+\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+$,grp-dbx-energy-prd-reader,Use object ID for identity reconciliation
+Service principal,sp-dbx-{app}-{env}-{purpose},^sp\-dbx\-[a-z0-9]+(?:\-[a-z0-9]+)*\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+(?:\-[a-z0-9]+)*$,sp-dbx-etrm-prd-ingest,Display name; app/object IDs authoritative
+Metastore,ms_{org}_{region},^ms_[a-z0-9]+_[a-z0-9]+$,ms_acme_eus2,Regional metastore; record ID and assignments
+Catalog,{domain}_{env},^[a-z0-9]+_(?:dev|tst|uat|prd|dr)$,energy_prd,UC identifier; workspace bindings explicit
+Schema,{layer}_{subject},^[a-z0-9]+_[a-z0-9]+(?:_[a-z0-9]+)*$,silver_trading,UC identifier
+Table,{type}_{subject},^[a-z0-9]+_[a-z0-9]+(?:_[a-z0-9]+)*$,fact_trade,Business grain documented
+Volume,vol_{purpose}_{subject},^vol_[a-z0-9]+(?:_[a-z0-9]+)*_[a-z0-9]+(?:_[a-z0-9]+)*$,vol_landing_etrm,Record managed/external type
+Storage credential,sc_{domain}_{env}_{purpose},^sc_[a-z0-9]+_(?:dev|tst|uat|prd|dr)_[a-z0-9]+(?:_[a-z0-9]+)*$,sc_energy_prd_managed,Record access connector and grants
+External location,el_{domain}_{env}_{purpose},^el_[a-z0-9]+_(?:dev|tst|uat|prd|dr)_[a-z0-9]+(?:_[a-z0-9]+)*$,el_energy_prd_landing,Record exact ABFSS path
+Job,job-{domain}-{app}-{env}-{purpose},^job\-[a-z0-9]+\-[a-z0-9]+(?:\-[a-z0-9]+)*\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+(?:\-[a-z0-9]+)*$,job-energy-etrm-prd-ingest,Record job ID and run-as
+Pipeline,pl-{domain}-{app}-{env}-{layer},^pl\-[a-z0-9]+\-[a-z0-9]+(?:\-[a-z0-9]+)*\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+$,pl-energy-etrm-prd-silver,Record pipeline ID and mode
+SQL warehouse,wh-{domain}-{env}-{purpose},^wh\-[a-z0-9]+\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+(?:\-[a-z0-9]+)*$,wh-energy-prd-bi,Record warehouse ID and policy
+Compute policy,cp-{env}-{persona}-{purpose},^cp\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+\-[a-z0-9]+(?:\-[a-z0-9]+)*$,cp-prd-engineer-jobs,Record policy ID and JSON
+Event Hubs namespace,evhns-{org}-{domain}-{env}-{region}-{nn},^evhns\-[a-z0-9]+\-[a-z0-9]+\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+\-\d{2}$,evhns-acme-energy-prd-eus2-01,Validate global uniqueness
+Event hub,eh-{subject}-{env},^eh\-[a-z0-9]+(?:\-[a-z0-9]+)*\-(?:dev|tst|uat|prd|dr)$,eh-trades-prd,Record partitions and consumer groups
+Data Factory,adf-{org}-{domain}-{env}-{region}-{nn},^adf\-[a-z0-9]+\-[a-z0-9]+\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+\-\d{2}$,adf-acme-energy-prd-eus2-01,Validate global uniqueness
+Log Analytics,law-{org}-{env}-{region}-{nn},^law\-[a-z0-9]+\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+\-\d{2}$,law-acme-prd-eus2-01,Record retention and diagnostic sources
+API integration,int-{source}-{target}-{env}-{purpose},^int\-[a-z0-9]+\-[a-z0-9]+\-(?:dev|tst|uat|prd|dr)\-[a-z0-9]+(?:\-[a-z0-9]+)*$,int-etrm-dbx-prd-trades,Logical integration ID; not provider resource name
+Data product,dp-{domain}-{subject}-{env},^dp\-[a-z0-9]+\-[a-z0-9]+(?:\-[a-z0-9]+)*\-(?:dev|tst|uat|prd|dr)$,dp-energy-trades-prd,Business-facing display name may differ

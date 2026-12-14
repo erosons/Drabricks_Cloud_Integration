@@ -1,0 +1,6 @@
+# Kit tooling
+databricks-sdk>=0.60
+pyyaml>=6.0
+# Tests and docs
+pytest>=8
+mkdocs-material>=9.5

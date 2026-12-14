@@ -1,0 +1,45 @@
+// Azure Resource Graph — quick security posture checks for the data platform.
+// Run each block separately in Resource Graph Explorer; attach results as evidence (WP-07).
+
+// 1. Databricks workspaces: public network access, secure cluster connectivity (NPIP), VNet injection, CMK
+resources
+| where type =~ 'microsoft.databricks/workspaces'
+| project name, resourceGroup, location, sku = sku.name,
+          publicNetworkAccess = tostring(properties.publicNetworkAccess),
+          requiredNsgRules    = tostring(properties.requiredNsgRules),
+          noPublicIp          = tobool(properties.parameters.enableNoPublicIp.value),
+          vnet                = tostring(properties.parameters.customVirtualNetworkId.value),
+          cmkManagedServices  = isnotempty(properties.encryption.entities.managedServices),
+          cmkManagedDisk      = isnotempty(properties.encryption.entities.managedDisk)
+
+// 2. Storage accounts: public access, shared key, HNS, minimum TLS, network default action
+resources
+| where type =~ 'microsoft.storage/storageaccounts'
+| project name, resourceGroup, kind, isHnsEnabled = tobool(properties.isHnsEnabled),
+          publicNetworkAccess = tostring(properties.publicNetworkAccess),
+          allowBlobPublicAccess = tobool(properties.allowBlobPublicAccess),
+          allowSharedKeyAccess = tobool(properties.allowSharedKeyAccess),
+          minTls = tostring(properties.minimumTlsVersion),
+          defaultAction = tostring(properties.networkAcls.defaultAction)
+
+// 3. Key Vaults: purge protection, RBAC mode, public access
+resources
+| where type =~ 'microsoft.keyvault/vaults'
+| project name, resourceGroup,
+          purgeProtection = tobool(properties.enablePurgeProtection),
+          rbac = tobool(properties.enableRbacAuthorization),
+          publicNetworkAccess = tostring(properties.publicNetworkAccess)
+
+// 4. Private endpoints and their target sub-resources (dfs, blob, databricks_ui_api, browser_authentication)
+resources
+| where type =~ 'microsoft.network/privateendpoints'
+| mv-expand conn = properties.privateLinkServiceConnections
+| project name, resourceGroup, target = tostring(conn.properties.privateLinkServiceId),
+          groupIds = tostring(conn.properties.groupIds), state = tostring(conn.properties.privateLinkServiceConnectionState.status)
+
+// 5. Tag coverage for mandatory cost-allocation tags (see 05_standards/naming_and_tagging.md)
+resources
+| where resourceGroup has 'dbx' or type startswith 'microsoft.databricks'
+| extend missing = set_difference(dynamic(['environment','domain','owner_group','cost_center']), bag_keys(tags))
+| where array_length(missing) > 0
+| project name, type, resourceGroup, missing

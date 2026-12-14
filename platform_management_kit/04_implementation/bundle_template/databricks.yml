@@ -1,0 +1,67 @@
+# Data product bundle template (ADR-0003, 05_standards/sdlc_and_bundles.md).
+# Copy this folder per data product; rename `product`. One bundle = one product = one owner.
+bundle:
+  name: ${var.domain}-${var.product}
+
+variables:
+  domain:
+    description: Business domain token (matches the UC catalog prefix)
+    default: energy
+  product:
+    description: Data product / application short name
+    default: trades
+  environment:
+    description: SDLC environment token
+    default: dev
+  catalog:
+    description: Target Unity Catalog catalog
+    default: energy_dev
+  owner_group:
+    description: Owning account group
+    default: grp-dbx-energy-dev-engineer
+  cost_center:
+    default: CC100
+  run_as_sp:
+    description: Application ID of the run-as service principal (prd/tst)
+    default: ""
+  alert_email:
+    default: data-platform-alerts@example.com
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    mode: development          # prefixes resource names with [dev user], pauses schedules
+    default: true
+    workspace:
+      host: https://adb-0000000000000000.0.azuredatabricks.net
+    variables:
+      environment: dev
+      catalog: energy_dev
+
+  tst:
+    workspace:
+      host: https://adb-0000000000000001.0.azuredatabricks.net
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      environment: tst
+      catalog: energy_tst
+      owner_group: grp-dbx-energy-tst-engineer
+    run_as:
+      service_principal_name: ${var.run_as_sp}
+
+  prd:
+    mode: production           # enforces run_as, no personal paths, validates permissions
+    workspace:
+      host: https://adb-0000000000000002.0.azuredatabricks.net
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      environment: prd
+      catalog: energy_prd
+      owner_group: grp-dbx-energy-prd-engineer
+    run_as:
+      service_principal_name: ${var.run_as_sp}
+    permissions:
+      - group_name: ${var.owner_group}
+        level: CAN_VIEW

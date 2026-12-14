@@ -1,0 +1,18 @@
+# Discovery output can contain IDs, names and IPs: keep it in the approved evidence store, not git
+01_discovery/output/
+01_discovery/discovery_config.yaml
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+state_*.json
+plan.json
+*.tfvars
+!*.tfvars.example
+# Python / docs
+__pycache__/
+.pytest_cache/
+site/
+.docs_src/

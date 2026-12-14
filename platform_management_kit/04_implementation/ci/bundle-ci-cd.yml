@@ -1,0 +1,82 @@
+# Template: copy to <product-repo>/.github/workflows/bundle-ci-cd.yml
+# PR      -> unit tests + bundle validate (tst)
+# main    -> deploy tst, run smoke job
+# release -> deploy prd (GitHub environment "prd" with required reviewers)
+#
+# Auth: GitHub OIDC -> Databricks service principal federation policy (ADR-0004). No secrets stored.
+#   vars.DATABRICKS_HOST_TST / _PRD   workspace URLs
+#   vars.DEPLOY_SP_CLIENT_ID_TST / _PRD  application IDs of the deploy SPs with a federation policy
+name: bundle-ci-cd
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  DATABRICKS_AUTH_TYPE: github-oidc
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pytest && pytest tests -q
+      - uses: databricks/setup-cli@main
+      - name: bundle validate (tst)
+        env:
+          DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST_TST }}
+          DATABRICKS_CLIENT_ID: ${{ vars.DEPLOY_SP_CLIENT_ID_TST }}
+        run: databricks bundle validate -t tst
+      - name: naming check of rendered resources
+        env:
+          DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST_TST }}
+          DATABRICKS_CLIENT_ID: ${{ vars.DEPLOY_SP_CLIENT_ID_TST }}
+        run: |
+          databricks bundle validate -t tst -o json > bundle.json
+          python - <<'PY'
+          import json, re, sys
+          res = json.load(open("bundle.json")).get("resources", {})
+          rules = {"jobs": r"^job-[a-z0-9]+-[a-z0-9-]+-(dev|tst|uat|prd)-[a-z0-9-]+$",
+                   "pipelines": r"^pl-[a-z0-9]+-[a-z0-9-]+-(dev|tst|uat|prd)-[a-z0-9-]+$"}
+          bad = [(k, r["name"]) for k, rx in rules.items()
+                 for r in (res.get(k) or {}).values() if not re.match(rx, r["name"])]
+          for k, n in bad:
+              print(f"::error::{k} name '{n}' violates the naming standard")
+          sys.exit(1 if bad else 0)
+          PY
+
+  deploy-tst:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    environment: tst
+    env:
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST_TST }}
+      DATABRICKS_CLIENT_ID: ${{ vars.DEPLOY_SP_CLIENT_ID_TST }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: databricks bundle deploy -t tst
+      - run: databricks bundle run -t tst product_job --no-wait
+
+  deploy-prd:
+    if: github.event_name == 'release'
+    needs: test
+    runs-on: ubuntu-latest
+    environment: prd            # protected: required reviewers = change approvers
+    env:
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST_PRD }}
+      DATABRICKS_CLIENT_ID: ${{ vars.DEPLOY_SP_CLIENT_ID_PRD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: databricks bundle deploy -t prd
